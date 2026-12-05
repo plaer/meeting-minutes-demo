@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "case": "missing_due",
+    "model": "deepseek-v4.1-flash-1017",
+    "prompt_version": "t1-v4",
+    "prompt_tokens": 1055,
+    "completion_tokens": 2342,
+    "duration_ms": 12162
+  },
+  "result": {
+    "summary": "会议围绕登录联调、详情页改版、纪要导出三项迭代任务认领，三项均未定时间；本次已确定不设时间节点，各自做完一版再说；详情页版式和导出格式目前仍分别先按走查稿、先按 Markdown，最终口径待确认，共 3 项行动项，3 项待补截止时间。",
+    "decisions": [
+      {
+        "text": "本次迭代不设定时间节点，各自做完一版再说",
+        "evidence": [
+          {
+            "quote": "林舟：时间就不定了，各自做完一版再说。"
+          }
+        ]
+      }
+    ],
+    "open_issues": [
+      {
+        "text": "详情页版式目前只是先按走查稿，最终版式口径尚未确认",
+        "evidence": [
+          {
+            "quote": "王文浩：详情页改版我负责，版式先按走查稿来。"
+          }
+        ]
+      },
+      {
+        "text": "纪要导出格式目前只是先按 Markdown，最终格式尚未确认",
+        "evidence": [
+          {
+            "quote": "赵沐：导出这块我接，格式先按 Markdown。"
+          }
+        ]
+      }
+    ],
+    "action_items": [
+      {
+        "task": "做登录联调",
+        "owner": "李思远",
+        "due": null,
+        "evidence": [
+          {
+            "quote": "李思远：登录联调我来做，接口文档我这边也有。"
+          }
+        ]
+      },
+      {
+        "task": "负责详情页改版",
+        "owner": "王文浩",
+        "due": null,
+        "evidence": [
+          {
+            "quote": "王文浩：详情页改版我负责，版式先按走查稿来。"
+          }
+        ]
+      },
+      {
+        "task": "接纪要导出工作",
+        "owner": "赵沐",
+        "due": null,
+        "evidence": [
+          {
+            "quote": "赵沐：导出这块我接，格式先按 Markdown。"
+          }
+        ]
+      }
+    ]
+  }
+}

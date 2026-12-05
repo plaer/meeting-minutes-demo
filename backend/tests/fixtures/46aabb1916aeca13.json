@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "case": "suggestion",
+    "model": "deepseek-v4.1-flash-1017",
+    "prompt_version": "t1-v4",
+    "prompt_tokens": 1043,
+    "completion_tokens": 1338,
+    "duration_ms": 9047
+  },
+  "result": {
+    "summary": "本次会议围绕演示流程走查、只提想法未拍板；本次未形成已定结论；待确认首页重做、加载动画、字体统一等建议，均等复盘会上再说，1 项行动项。",
+    "decisions": [],
+    "open_issues": [
+      {
+        "text": "是否重做首页、更换现有版式尚未确定",
+        "evidence": [
+          {
+            "quote": "王文浩：要不我们把首页也重做一下？现在这个版式有点旧。"
+          }
+        ]
+      },
+      {
+        "text": "是否增加加载动画尚未确定",
+        "evidence": [
+          {
+            "quote": "陈然：是不是应该加个加载动画，看起来更完整？"
+          }
+        ]
+      },
+      {
+        "text": "是否统一字体尚未确定",
+        "evidence": [
+          {
+            "quote": "赵沐：可以考虑把字体统一一下。"
+          }
+        ]
+      }
+    ],
+    "action_items": [
+      {
+        "task": "跑一遍演示流程，排查卡点",
+        "owner": "林舟",
+        "due": "这周",
+        "evidence": [
+          {
+            "quote": "林舟：这周先把演示流程跑一遍，看看哪里卡。"
+          }
+        ]
+      }
+    ]
+  }
+}
