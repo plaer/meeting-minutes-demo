@@ -48,6 +48,8 @@ scripts\start.bat
 
 打开 <http://127.0.0.1:5173/>，后端在 <http://127.0.0.1:8000>，接口文档在 <http://127.0.0.1:8000/docs>。
 
+不想装环境的话，[Releases](https://github.com/plaer/meeting-minutes-demo/releases/latest) 里有一份打包好的演示包，解压后双击 `启动.bat` 即可，包内自带 6 场虚构会议和已生成的纪要。
+
 > 默认端口 8000 / 5173，前端代理固定指向 8000，不建议改端口。
 
 ## 配置模型
