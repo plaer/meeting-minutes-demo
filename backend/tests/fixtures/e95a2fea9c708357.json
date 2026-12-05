@@ -1,0 +1,165 @@
+{
+  "meta": {
+    "prompt_version": "t2-v1",
+    "model": "deepseek-v4.1-flash-1017",
+    "meeting": "m-04"
+  },
+  "result": {
+    "proposals": [
+      {
+        "kind": "fact",
+        "project": "AI 应用实践分享会",
+        "category": "时间与场地",
+        "label": "场地",
+        "value": "教二楼301",
+        "old_value": null,
+        "evidence_quote": "分享会时间已经定了，十二月十一日下午两点到四点，地点教二楼301。",
+        "source_item_id": "m-04-d01",
+        "note": "场地由待定落实为教二楼301"
+      },
+      {
+        "kind": "fact",
+        "project": "AI 应用实践分享会",
+        "category": "名额与报名",
+        "label": "人数上限",
+        "value": "60 人",
+        "old_value": "80 人",
+        "evidence_quote": "人数上限原来按八十人计划，教室容量不够，后来调整成六十人，正式报名五十六人。",
+        "source_item_id": "",
+        "note": "原文明确由八十人调整为六十人"
+      },
+      {
+        "kind": "fact",
+        "project": "AI 应用实践分享会",
+        "category": "名额与报名",
+        "label": "正式报名",
+        "value": "56 人",
+        "old_value": null,
+        "evidence_quote": "正式报名五十六人",
+        "source_item_id": "",
+        "note": ""
+      },
+      {
+        "kind": "fact",
+        "project": "AI 应用实践分享会",
+        "category": "其他",
+        "label": "嘉宾邀请",
+        "value": "嘉宾已全部确认",
+        "old_value": null,
+        "evidence_quote": "嘉宾也都确认了。",
+        "source_item_id": "",
+        "note": ""
+      },
+      {
+        "kind": "fact",
+        "project": "AI 应用实践分享会",
+        "category": "已完成",
+        "label": "海报",
+        "value": "海报终稿已完成",
+        "old_value": null,
+        "evidence_quote": "报名表和海报终稿已经完成",
+        "source_item_id": "",
+        "note": ""
+      },
+      {
+        "kind": "fact",
+        "project": "AI 应用实践分享会",
+        "category": "已完成",
+        "label": "报名表",
+        "value": "报名表已完成",
+        "old_value": null,
+        "evidence_quote": "报名表和海报终稿已经完成",
+        "source_item_id": "",
+        "note": ""
+      },
+      {
+        "kind": "fact",
+        "project": "AI 应用实践分享会",
+        "category": "风险",
+        "label": "签到流程",
+        "value": "签到流程尚未安排",
+        "old_value": null,
+        "evidence_quote": "签到流程还没排。",
+        "source_item_id": "m-04-q01",
+        "note": ""
+      },
+      {
+        "kind": "fact",
+        "project": "AI 应用实践分享会",
+        "category": "风险",
+        "label": "摄影人员",
+        "value": "摄影人员尚未确定，设备检查不能算全部准备完成",
+        "old_value": null,
+        "evidence_quote": "设备检查虽然做了，但不能算全部准备完成，摄影的人还没定。",
+        "source_item_id": "m-04-q02",
+        "note": ""
+      },
+      {
+        "kind": "task",
+        "project": "AI 应用实践分享会",
+        "category": "继续推进",
+        "label": "离线演示材料",
+        "value": "王文浩收集离线演示材料",
+        "old_value": null,
+        "evidence_quote": "离线演示材料我这边收集，签到流程还没排。",
+        "source_item_id": "m-04-a04",
+        "note": "未给出截止时间"
+      },
+      {
+        "kind": "new_project",
+        "project": "物资借还工具",
+        "category": "其他",
+        "label": "新项目",
+        "value": "物资借还工具：先做简单版，找三个社团试用",
+        "old_value": null,
+        "evidence_quote": "物资借还工具是另外一项工作，先做简单版，找三个社团试用。",
+        "source_item_id": "m-04-d02",
+        "note": "会上明确与分享会分开记录"
+      },
+      {
+        "kind": "fact",
+        "project": "物资借还工具",
+        "category": "其他",
+        "label": "范围",
+        "value": "暂不做审批、自动提醒、采购和报废，先把借还流程跑通",
+        "old_value": null,
+        "evidence_quote": "这个工具暂不做审批、自动提醒、采购和报废，先把借还流程跑通。",
+        "source_item_id": "m-04-d03",
+        "note": ""
+      },
+      {
+        "kind": "task",
+        "project": "物资借还工具",
+        "category": "继续推进",
+        "label": "登记表与借还流程",
+        "value": "赵沐整理现有登记表和借还流程",
+        "old_value": null,
+        "evidence_quote": "我先整理现有登记表和借还流程，十二月十五日之前给出来。",
+        "source_item_id": "m-04-a01",
+        "note": ""
+      },
+      {
+        "kind": "task",
+        "project": "物资借还工具",
+        "category": "继续推进",
+        "label": "页面草图",
+        "value": "王悦提交借出、归还页面草图",
+        "old_value": null,
+        "evidence_quote": "借出、归还的页面草图，我十二月十七日之前交。",
+        "source_item_id": "m-04-a02",
+        "note": ""
+      },
+      {
+        "kind": "task",
+        "project": "物资借还工具",
+        "category": "继续推进",
+        "label": "可试用版本",
+        "value": "李航完成可试用版本",
+        "old_value": null,
+        "evidence_quote": "可试用版本十二月二十二日之前完成。",
+        "source_item_id": "m-04-a03",
+        "note": ""
+      }
+    ]
+  }
+}

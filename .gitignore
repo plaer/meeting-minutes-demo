@@ -1,0 +1,66 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- 环境变量（含密钥，禁止提交）----
+.env
+.env.local
+*.env
+
+# ---- 数据库 ----
+*.db
+*.db-wal
+*.db-shm
+*.db.bak*
+*.sqlite
+*.sqlite3
+backend/tests/.tmp/
+
+# ---- 环境变量示例必须入库（先排除再重新纳入）----
+!backend/.env.example
+
+# ---- 导出产物 ----
+exports/
+*.docx
+*.xlsx
+
+# ---- 运行时 ----
+.run/
+
+# ---- 日志 ----
+logs/*.log
+logs/*.log.*
+*.log
+!logs/README.md
+
+# ---- Node / 前端 ----
+node_modules/
+frontend/dist/
+frontend/.vite/
+.pnpm-store/
+
+# ---- IDE ----
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ---- 自查截图（无头浏览器临时产物）----
+.shots/
+
+# ---- 分享包（体积大，单独分发）----
+release/
+
+
+# ---- 开发过程截图（仅保留 README 用的两张演示图）----
+docs/*.png
+!docs/preview-detail.png
+!docs/preview-transcript.png
+
