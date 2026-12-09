@@ -1,10 +1,13 @@
 # 会议纪要与项目信息助手
 
+[![CI](https://github.com/plaer/meeting-minutes-demo/actions/workflows/ci.yml/badge.svg)](https://github.com/plaer/meeting-minutes-demo/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/plaer/meeting-minutes-demo)](https://github.com/plaer/meeting-minutes-demo/releases/latest)
+
 把一场会议的录音或转写稿，整理成一份可以逐条核对的会议纪要。
 
 摘要、会议决议、待确认议题、行动项分开放，每条结论都能点回原文对应原句。没写负责人的行动项标「负责人未明确」，没写截止时间的标「截止时间未明确」——不替人猜。
 
-![会议详情](docs/preview-detail.png)
+![首页](docs/preview-home.png)
 
 ## 它解决什么问题
 
@@ -28,6 +31,10 @@
 
 ## 界面预览
 
+纪要详情：左侧是摘要与四类条目，点任意一条，右侧原文高亮对应原句，溯源不到位的条目单独标注。
+
+![会议详情](docs/preview-detail.png)
+
 转写校对：左侧对照录音与机器句子，右侧是人工校对文本，低置信度句子会标出。
 
 ![转写校对](docs/preview-transcript.png)
@@ -44,7 +51,7 @@ scripts\setup.bat
 scripts\start.bat
 ```
 
-也可以双击根目录的 `启动.bat`。首次安装需要联网，装好后每次直接启动。
+也可以双击根目录的 `启动.bat`（仅演示包内提供；从源码运行时用上面的两个脚本）。首次安装需要联网，装好后每次直接启动。
 
 打开 <http://127.0.0.1:5173/>，后端在 <http://127.0.0.1:8000>，接口文档在 <http://127.0.0.1:8000/docs>。
 
@@ -116,6 +123,23 @@ scripts/        安装与启动脚本
 **提示模型鉴权失败**：检查 `backend\.env` 的 `LLM_API_KEY`，改完重启后端。
 
 **上传录音失败**：检查 `ASR_PROVIDER`、`DASHSCOPE_API_KEY`、`DASHSCOPE_WORKSPACE_ID`；文件转写对单个文件的大小和时长有限制。
+
+## 关于 AI 协作
+
+这个项目的代码由人与 AI 编程工具协作完成，分工是明确的：人负责需求边界、数据模型、溯源规则与验收标准，判断"什么算对、什么算错"；AI 负责脚手架、接口样板、组件与文案的批量改写。凡是模型生成的内容，都要先过一遍测试与人工复核才会留下。
+
+具体的协作方式、几次关键纠偏（例如模型编造负责人、溯源错位）以及最终取舍，记录在 [`docs/AI协作说明.md`](docs/AI协作说明.md)。
+
+## 持续集成
+
+每次推送到 `main` 或发起 Pull Request，GitHub Actions 会跑两件事：后端 `pytest`（72 项，使用临时数据库与假模型，不需要密钥），前端 `vue-tsc` 类型检查与生产构建。配置见 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)。
+
+本地自查命令：
+
+```powershell
+cd backend; .\.venv\Scripts\python.exe -m pytest -q
+cd frontend; npm run type-check; npm run build
+```
 
 ## 数据与隐私
 

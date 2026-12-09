@@ -1,71 +1,60 @@
 # frontend —— 前端应用
 
-Vue 3 + TypeScript + Vite + Element Plus 的多页原型：首页、会议库、新建会议（手动录入原文）、纪要详情（含待办勾选回写）。
-
-> 状态：页面与交互已完成，数据来自后端内存 mock（含手动新建会议）；音频导入、条目抽取、条目编辑、导出尚未接入。
+会议纪要与项目信息助手的前端：Vue 3 + TypeScript + Vite，无 UI 组件库，样式由 `src/styles` 自带。
 
 ## 命令
 
 ```powershell
 npm install          # 安装依赖
-npm run dev          # 开发服务器，http://127.0.0.1:5173
-npm run build        # vue-tsc 类型检查 + 生产构建，产物在 dist/
-npm run type-check   # 只做类型检查
+npm run dev          # 开发服务器 http://127.0.0.1:5173（/api 代理到 8000）
+npm run type-check   # vue-tsc 类型检查
+npm run build        # 类型检查 + 生产构建，产物在 dist/
 ```
 
-## 结构
-
-```text
-frontend/
-├── index.html             # 挂载点、标题、favicon、描述
-├── vite.config.ts         # 5173（strictPort）、监听 0.0.0.0、/api 代理到 8000
-├── tsconfig.json
-└── src/
-    ├── main.ts            # 创建应用，按需注册 Element Plus 组件，挂 router
-    ├── App.vue            # 导航 + RouterView（带淡入过渡）+ 页脚
-    ├── router/index.ts    # /、/meetings、/meetings/new、/meetings/:id，兜底回首页
-    ├── pages/
-    │   ├── HomePage.vue         # 主张、统计、能力三卡、流程四步、时间面板
-    │   ├── MeetingsPage.vue     # 搜索 + 状态筛选 + 会议列表 + 数据/接口说明
-│   ├── MeetingNewPage.vue     # 新建会议：主题 / 时间 / 参会人 chip / 原文校验，POST 后跳详情
-    │   └── MeetingDetailPage.vue# 纪要正文、条目溯源、会议信息、参与人、待办
-    ├── api/
-    │   ├── client.ts      # axios 实例：统一拆包与报错，支持 get/post/patch
-    │   ├── time.ts        # GET /api/v1/time
-    │   ├── meetings.ts    # 列表、详情、新建
-    │   └── minutes.ts     # 纪要 + 待办勾选
-    ├── components/
-    │   ├── AppNav.vue            # sticky 深色导航，当前页金色下划线
-    │   ├── ContourPlot.vue       # 首屏等高线纹样（原版视觉的复刻）
-    │   └── CurrentTimePanel.vue  # 服务器时间条：大号时:分:秒 + 30 秒校准
-    ├── types/index.ts     # 与后端接口对应的 TS 类型
-    ├── styles/main.css    # 设计系统（墨绿/米纸/橄榄 + 方角细线 + 响应式）
-    └── vite-env.d.ts
-```
+前端默认连本机 `127.0.0.1:8000` 的后端，请先按根目录 README 启动后端，否则页面只有框架、没有数据。
 
 ## 页面与路由
 
 | 路由 | 页面 | 内容 |
 | --- | --- | --- |
-| `/` | HomePage | 墨绿首屏（等高线纹样 + 三行大标题 + 金色时间条 + 四格统计）、能力三卡、流程四步 |
-| `/meetings` | MeetingsPage | 320ms 防抖搜索（服务端 keyword）、状态筛选（全部/已完成/生成中/草稿）、列表行（日期块、主题 chip、时间地点、状态与纪要条数）、空态 |
-| `/meetings/new` | MeetingNewPage | 会议主题（0/100 计数）、会议时间（默认当前）、参会人（回车成 chip、可删）、会议原文（至少 50 字、可填示例）、取消/确认；201 落地后跳到详情 |
-| `/meetings/:id` | MeetingDetailPage | 摘要与决议、四类条目（决议/待办/风险/议题，含发言人、时间戳、原话）、会议信息、参与人、待办勾选 |
+| `/` | `HomePage` | 首屏主张、服务器时间面板、会议库统计、能力三卡、流程四步 |
+| `/meetings` | `MeetingsPage` | 关键词搜索（防抖）、状态筛选、会议列表与空态 |
+| `/meetings/record` | `RecordPage` | 录音导入：上传音频、发起转写、查看进度 |
+| `/meetings/new` | `MeetingNewPage` | 手工新建：主题 / 时间 / 参会人 / 会议原文 |
+| `/meetings/:id` | `MeetingDetailPage` | 摘要、会议决议、待确认议题、行动项；条目溯源与原文高亮；编辑留痕；导出 |
+| `/meetings/:id/transcript` | `TranscriptPage` | 转写校对：机器稿与人工稿对照，低置信度句标注 |
+| `/projects` | `ProjectsPage` | 项目列表与当前状态 |
+| `/projects/:id` | `ProjectDetailPage` | 项目当前情况、待办任务、变更记录、待确认更新 |
 
-## 交互细节
+路由采用分包：首屏只加载首页，其余页面按需 `import`，导航栏悬停时预取对应 chunk。
 
-- 待办勾选：先乐观更新界面，再 `PATCH` 回写；失败自动回滚并提示，请求期间按钮禁用防重复点击
-- 搜索与筛选：改关键词/状态后 320ms 触发一次请求，手动不留请求竞态（后一次请求覆盖前一次结果）
-- 新建会议：前端先校验（主题必填、原文 ≥50 字）再 `POST /api/v1/meetings`，后端只落「会议 + 占位纪要」，条目抽取留空态；提交期间按钮禁用
-- 时间面板：进入页面拉一次 `/api/v1/time`，之后本地每秒推进、每 30 秒校准；失败时保留旧值并给出排查建议
+## 结构
+
+```text
+src/
+├── main.ts                # 应用入口
+├── App.vue                # 导航 + RouterView
+├── router/index.ts        # 路由表、标题、预取
+├── api/
+│   ├── client.ts          # 原生 fetch 封装：拆统一包体、错误翻译、超时与取消
+│   ├── meetings.ts        # 会议列表 / 详情 / 统计 / 新建
+│   ├── minutes.ts         # 纪要条目、摘要、行动项状态
+│   ├── audio.ts           # 录音上传与转写任务
+│   ├── projects.ts        # 项目与变更记录
+│   └── time.ts            # 服务器时间
+├── components/            # AppNav、CurrentTimePanel、ContourPlot、骨架屏、空态、提示条
+├── pages/                 # 上述 8 个页面
+├── types/index.ts         # 与后端 schemas 对齐的类型
+└── styles/
+    ├── main.css           # 设计系统：墨绿 / 米纸 / 橄榄，方角细线，断点 1020 / 760 / 560
+    └── redesign.css       # 页面层微调覆盖，统一间距、字号与卡片层级
+```
 
 ## 约定
 
-- 代理：开发期 `/api` 由 Vite 代理到 `http://127.0.0.1:8000`，代码里只写相对路径，不写死域名
-- 端口：`strictPort: true`，5173 被占用直接启动失败，避免局域网地址对不上
-- 拆包：`api/client.ts` 拦截器把 `{code, message, data}` 拆成 `data`，业务代码直接拿对象
-- 报错：非 0 的 `code` 与网络异常都在拦截器里统一抛 `Error`，页面只负责展示
-- 类型：`src/types` 与后端 `backend/app/schemas` 保持同步，改接口两边一起改
-- Element Plus 按需引入：`main.ts` 只注册实际用到的组件并逐个引样式，构建产物约 JS 226KB / CSS 59KB
-- 样式：全部集中在 `styles/main.css`，页面里不写 `style` 属性；断点 1020 / 760 / 560
-- 视觉母题：墨绿整块 `.band`（导航、首屏、二级页头部同色连成一片）+ 等高线纹样 + 金色点缀；纸色区只承载内容，靠细线与留白分层
+- 请求：全部走 `api/client.ts`，只写相对路径 `/api/...`，不写死域名；拦截层把 `{code, message, data}` 拆成 `data`，业务代码直接拿对象。
+- 超时：普通接口 10 秒，模型相关 600 秒，上传 180 秒；搜索框连续输入时用 `AbortSignal` 取消上一笔请求，避免竞态。
+- 报错：HTTP 状态在 `client.ts` 统一翻成中文提示，页面只负责展示与重试。
+- 类型：`src/types` 与后端 `backend/app/schemas` 保持同步，改接口两边一起改。
+- 样式：所有样式写在 `styles/` 中，页面内不写 `style` 属性；新页面的局部样式优先落到 `redesign.css`，不覆盖设计系统。
+- 数字：统计值一律来自接口，不在前端写死。

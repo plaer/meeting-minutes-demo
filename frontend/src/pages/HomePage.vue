@@ -17,26 +17,26 @@ const hours = computed(() =>
 const capabilities = [
   {
     no: '01',
-    title: '录音直接进',
-    desc: '录音丢进来，或者把转写稿贴进来就行，分句和时间点它自己对齐，不用先拿手整理一遍。',
+    title: '录音与转写',
+    desc: '上传录音或粘贴转写稿，自动分句并对齐时间点，不必先手工整理。',
   },
   {
     no: '02',
-    title: '把话理清楚',
-    desc: '一场会里谁定了什么、什么还悬着、谁得接着做什么，分开摆好。原文没说的人和日期，它不编。',
+    title: '结构化整理',
+    desc: '会议决议、待确认议题、行动项分开呈现；原文未提及的负责人与截止时间不补写。',
   },
   {
     no: '03',
-    title: '指回原话',
-    desc: '点一条，能看到它出自哪句原话、在录音的哪一分钟；对不上的会单独标出来。',
+    title: '原文溯源',
+    desc: '每条结论可定位到原句与录音时间，对不上的单独标注，便于人工复核。',
   },
 ]
 
 const steps = [
-  { no: '01', title: '丢进来', desc: '录音或转写稿' },
-  { no: '02', title: '分开', desc: '按说话人切段' },
-  { no: '03', title: '理一遍', desc: '成能用的条目' },
-  { no: '04', title: '人过目', desc: '对回原话再定' },
+  { no: '01', title: '导入', desc: '录音或转写稿' },
+  { no: '02', title: '转写', desc: '按句子切分' },
+  { no: '03', title: '整理', desc: '生成结构化条目' },
+  { no: '04', title: '确认', desc: '对回原文再定稿' },
 ]
 
 onMounted(async () => {
@@ -63,16 +63,16 @@ onMounted(async () => {
             能核对的纪要。
           </h1>
           <p class="masthead-lede">
-            会开完了，话还在录音里。先把录音转成文字，再让模型按条目整理好；点一条就能看到原话出处，
-            没对上也会标出来，不用把整场会重听。
+            会议结束后，录音仍留在文件里。先转写为文本，再由模型按条目整理成纪要；
+            每条结论都可回溯到原句与录音时间，未对上的条目单独标注，无需整场重听。
           </p>
 
           <div class="masthead-actions">
             <RouterLink to="/meetings" class="btn btn-primary">
-              进会议库看看
+              查看会议库
               <span class="btn-arrow">→</span>
             </RouterLink>
-            <RouterLink to="/meetings/m-04" class="btn btn-ghost">先看一份现成纪要</RouterLink>
+            <RouterLink to="/meetings/m-04" class="btn btn-ghost">打开示例纪要</RouterLink>
           </div>
         </div>
 
@@ -89,7 +89,7 @@ onMounted(async () => {
             </div>
             <div>
               <dd>{{ hours ?? '—' }}</dd>
-              <dt>小时录音</dt>
+              <dt>小时会议</dt>
             </div>
             <div>
               <dd>{{ stats?.people ?? '—' }}</dd>
@@ -103,7 +103,7 @@ onMounted(async () => {
     <section class="section">
       <div class="section-head">
         <p class="section-kicker">能力 · Capabilities</p>
-        <h2 class="section-title">开完会不用急着补记录</h2>
+        <h2 class="section-title">会议结束，纪要已经成形</h2>
       </div>
       <div class="cap-grid">
         <article v-for="cap in capabilities" :key="cap.no" class="cap-card">
@@ -117,7 +117,7 @@ onMounted(async () => {
     <section class="section">
       <div class="section-head">
         <p class="section-kicker">流程 · Pipeline</p>
-        <h2 class="section-title">一段录音，最后怎么变成能用的东西</h2>
+        <h2 class="section-title">从一段录音到一份可核对的纪要</h2>
       </div>
       <ol class="pipeline">
         <li v-for="step in steps" :key="step.no" class="pipeline-step">

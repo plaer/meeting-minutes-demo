@@ -59,8 +59,9 @@ Thumbs.db
 release/
 
 
-# ---- 开发过程截图（仅保留 README 用的两张演示图）----
+# ---- 开发过程截图（仅保留 README 用的演示图）----
 docs/*.png
+!docs/preview-home.png
 !docs/preview-detail.png
 !docs/preview-transcript.png
 
