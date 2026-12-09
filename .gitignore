@@ -55,6 +55,10 @@ Thumbs.db
 # ---- 自查截图（无头浏览器临时产物）----
 .shots/
 
+# ---- 录音文件（只保留演示录音，其余为本地产物，不入库）----
+backend/data/audio/*.wav
+!backend/data/audio/m-04-demo.wav
+
 # ---- 分享包（体积大，单独分发）----
 release/
 
