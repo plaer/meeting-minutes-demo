@@ -38,7 +38,7 @@ onMounted(() => {
         任务和变化里。这里能看到已经定下来的，和还在等你点头的。
       </p>
       <div class="head-actions">
-        <RouterLink to="/meetings/record" class="btn btn-primary">录/传一场会</RouterLink>
+        <RouterLink to="/meetings/record" class="btn btn-primary">导入会议</RouterLink>
         <RouterLink to="/meetings" class="btn btn-ghost">去会议库</RouterLink>
       </div>
     </header>

@@ -104,8 +104,8 @@ async function submit(): Promise<void> {
       <ContourPlot :lines="20" />
       <RouterLink to="/meetings" class="back-link">← 返回会议库</RouterLink>
       <p class="eyebrow">New meeting · 手敲一份</p>
-      <h1 class="page-title">新建一场会</h1>
-      <p class="page-desc">把转写稿贴进来，先把会开在哪、来了谁、说了什么存好。想整理成纪要，进详情页再点一次。</p>
+      <h1 class="page-title">新建会议</h1>
+      <p class="page-desc">粘贴转写稿即可先归档会议主题、时间、参会人与原文；需要生成纪要时，进入详情页再执行整理。</p>
     </header>
 
     <form class="form-card" novalidate @submit.prevent="submit">

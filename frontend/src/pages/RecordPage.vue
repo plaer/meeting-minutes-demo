@@ -195,7 +195,7 @@ async function handlePickedFile(picked: File): Promise<void> {
     const converted = await transcodeFile(picked)
     file.value = converted.file
     pickedMeta.value = { duration: converted.duration, size: converted.file.size }
-    notice.value = `已经处理好（原文件 ${picked.name}，${(picked.size / 1024 / 1024).toFixed(1)}MB）`
+    notice.value = `文件已就绪（${picked.name}，${(picked.size / 1024 / 1024).toFixed(1)}MB）`
   } catch (err) {
     const message = (err as Error).message
     error.value = message.includes('30MB')

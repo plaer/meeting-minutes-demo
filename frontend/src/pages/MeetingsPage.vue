@@ -8,17 +8,19 @@ import ContourPlot from '../components/ContourPlot.vue'
 import type { MeetingListItem, MeetingStatus } from '../types'
 
 const filters: { label: string; value: '' | MeetingStatus }[] = [
-  { label: '都看看', value: '' },
-  { label: '整理好的', value: 'completed' },
-  { label: '正在理', value: 'processing' },
-  { label: '还没动', value: 'draft' },
+  { label: '全部', value: '' },
+  { label: '已完成', value: 'completed' },
+  { label: '生成中', value: 'processing' },
+  { label: '未整理', value: 'draft' },
 ]
 
 const statusText: Record<MeetingStatus, string> = {
-  completed: '整理好了',
-  processing: '正在整理',
-  draft: '还没整理',
+  completed: '已完成',
+  processing: '生成中',
+  draft: '未整理',
 }
+
+const pageSize = 20
 
 const keyword = ref('')
 const status = ref<'' | MeetingStatus>('')
@@ -32,6 +34,12 @@ const error = ref('')
 /** 转写失败的占位会议默认隐藏，打开这个开关才查出来重试 */
 const includeFailed = ref(false)
 const failedCount = ref(0)
+/** 当前已加载到第几页；筛选或关键词变化时回到第 1 页 */
+const page = ref(1)
+const loadingMore = ref(false)
+const moreError = ref('')
+
+const hasMore = computed(() => items.value.length < total.value)
 
 let searchTimer: number | undefined
 /** 搜索词变化时取消上一笔请求，慢网络下避免旧结果盖掉新结果 */
@@ -101,11 +109,15 @@ function splitDate(value: string): { day: string; month: string; year: string } 
   return { day, month: month.replace(/^0/, ''), year }
 }
 
-async function load(): Promise<void> {
+async function load(reset = true): Promise<void> {
   controller?.abort()
   const current = new AbortController()
   controller = current
 
+  if (reset) {
+    page.value = 1
+    moreError.value = ''
+  }
   if (hasLoaded.value) refreshing.value = true
   else loading.value = true
 
@@ -114,13 +126,14 @@ async function load(): Promise<void> {
       {
         keyword: keyword.value,
         status: status.value,
-        page_size: 20,
+        page: page.value,
+        page_size: pageSize,
         include_failed: includeFailed.value,
       },
       { signal: current.signal },
     )
     if (current.signal.aborted) return
-    items.value = data.items
+    items.value = reset ? data.items : [...items.value, ...data.items]
     total.value = data.total
     failedCount.value = data.failed_count ?? 0
     error.value = ''
@@ -133,6 +146,31 @@ async function load(): Promise<void> {
       loading.value = false
       refreshing.value = false
     }
+  }
+}
+
+/** 追加下一页；失败保留已加载内容，只在按钮下方提示 */
+async function loadMore(): Promise<void> {
+  if (loadingMore.value || !hasMore.value) return
+  loadingMore.value = true
+  moreError.value = ''
+  const next = page.value + 1
+  try {
+    const data = await fetchMeetings({
+      keyword: keyword.value,
+      status: status.value,
+      page: next,
+      page_size: pageSize,
+      include_failed: includeFailed.value,
+    })
+    items.value = [...items.value, ...data.items]
+    total.value = data.total
+    page.value = next
+  } catch (err) {
+    if (isAbortError(err)) return
+    moreError.value = (err as Error).message
+  } finally {
+    loadingMore.value = false
   }
 }
 
@@ -160,7 +198,7 @@ onBeforeUnmount(() => {
       <p class="eyebrow">Meetings</p>
       <h1 class="page-title">会议库</h1>
       <p class="page-desc">
-        点进去，能看纪要，也能顺着每条结论找回原话。
+        点开任意一场会议，查看结构化纪要，并逐条回溯到原话。
       </p>
     </header>
 
@@ -169,7 +207,7 @@ onBeforeUnmount(() => {
         <input
           v-model="keyword"
           type="search"
-          placeholder="按标题、主题或者人名找"
+          placeholder="按标题、主题或人名搜索"
           aria-label="搜索会议"
         />
         <span class="search-mark" aria-hidden="true">⌕</span>
@@ -189,7 +227,7 @@ onBeforeUnmount(() => {
       </div>
 
       <RouterLink to="/meetings/new" class="btn btn-primary btn-create">
-        新建一场会
+        新建会议
         <span class="btn-arrow">+</span>
       </RouterLink>
     </div>
@@ -199,13 +237,13 @@ onBeforeUnmount(() => {
       type="error"
       :closable="false"
       show-icon
-      :title="`会议没加载出来：${error}`"
-      description="刷新一下页面再试；如果还是不行，过一会儿再来。"
+      :title="`会议列表加载失败：${error}`"
+      description="请刷新页面重试；若仍失败，稍后再访问。"
       class="page-error"
     />
 
     <div v-if="undoMeeting" class="undo-bar">
-      <span>「{{ undoMeeting.title }}」已经挪走了。原文和纪要都还在，想反悔随时点右边。</span>
+      <span>「{{ undoMeeting.title }}」已移入删除范围，原文与纪要均保留，可随时恢复。</span>
       <button type="button" class="link-btn" @click="undoMeetingDelete">撤销删除</button>
     </div>
 
@@ -214,17 +252,17 @@ onBeforeUnmount(() => {
       type="error"
       :closable="true"
       show-icon
-      :title="`没删成：${deleteError}`"
+      :title="`删除失败：${deleteError}`"
       class="page-error"
       @close="deleteError = ''"
     />
 
     <div v-if="failedCount" class="attention-bar">
       <span>
-        有 {{ failedCount }} 场录音没转成文字，先藏在列表里了。录音和占位原文都没删，可以点开重试。
+        有 {{ failedCount }} 场会议的录音未完成转写，已默认隐藏。原始录音与占位原文均保留，可点开重试。
       </span>
       <button type="button" class="link-btn" @click="includeFailed = !includeFailed">
-        {{ includeFailed ? '收起来' : '翻出来重试' }}
+        {{ includeFailed ? '隐藏这些会议' : '显示这些会议' }}
       </button>
     </div>
 
@@ -256,11 +294,11 @@ onBeforeUnmount(() => {
               class="status"
               :data-status="meeting.audio_status === 'failed' ? 'failed' : meeting.status"
             >
-              <i></i>{{ meeting.audio_status === 'failed' ? '没转成' : statusText[meeting.status] }}
+              <i></i>{{ meeting.audio_status === 'failed' ? '转写失败' : statusText[meeting.status] }}
             </span>
             <span class="row-count">
               {{ meeting.audio_status === 'failed'
-                ? '录音还留着 · 点开重试'
+                ? '录音已保留 · 可点开重试'
                 : `${meeting.items_count} 条纪要 · ${meeting.participants_count} 人` }}
             </span>
           </div>
@@ -271,30 +309,38 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="row-delete"
-          :aria-label="`把会议「${meeting.title}」删掉`"
+          :aria-label="`删除会议「${meeting.title}」`"
           @click="askDelete(meeting)"
         >
           删除
         </button>
       </div>
 
-      <AppEmpty v-if="isEmpty" description="没找到符合条件的会。换个词，或者把筛选清掉试试。" />
-      <p v-else class="list-end">{{ keyword.trim() || status ? '找到' : '共' }} {{ total }} 场</p>
+      <AppEmpty v-if="isEmpty" description="没有符合条件的会议，可更换关键词或清除筛选。" />
+      <template v-else>
+        <p class="list-end">{{ keyword.trim() || status ? '找到' : '共' }} {{ total }} 场</p>
+        <div v-if="hasMore" class="load-more">
+          <button type="button" class="btn btn-ghost" :disabled="loadingMore" @click="loadMore">
+            {{ loadingMore ? '正在加载…' : `加载更多（还有 ${total - items.length} 场）` }}
+          </button>
+          <p v-if="moreError" class="form-error">加载更多失败：{{ moreError }}</p>
+        </div>
+      </template>
     </div>
 
     <!-- 删除会议：手打标题 + 软删除 + 可撤销 -->
     <div v-if="deleting" class="modal-mask" @click.self="closeDelete">
       <div class="modal modal-confirm" role="dialog" aria-modal="true" aria-label="删除会议">
         <div class="modal-head">
-          <h2>删除这场会议？</h2>
+          <h2>删除会议？</h2>
           <button type="button" class="modal-close" aria-label="关闭" @click="closeDelete">×</button>
         </div>
         <p class="modal-hint">
-          「{{ deleting.title }}」会从会议库消失，但不是真删：原文、纪要、改动记录都还在。
-          删完可以点列表顶部的「撤销删除」原样找回来。怕手滑，把标题完整打一遍。
+          「{{ deleting.title }}」将从会议库中移除，但不会真正删除：原文、纪要与修改记录都会保留，
+          删除后可在列表顶部撤销。为避免误操作，请完整输入会议标题。
         </p>
 
-        <label class="field-label" for="delete-confirm-title">把标题打一遍</label>
+        <label class="field-label" for="delete-confirm-title">输入会议标题以确认</label>
         <input
           id="delete-confirm-title"
           v-model="deleteInput"
@@ -305,7 +351,7 @@ onBeforeUnmount(() => {
         />
         <p class="modal-count">
           已输入 {{ deleteInput.trim().length }} / {{ deleting.title.length }} 字
-          <template v-if="!deleteReady">· 打对了才能删</template>
+          <template v-if="!deleteReady">· 需与标题完全一致</template>
         </p>
 
         <p v-if="deleteError" class="form-error">{{ deleteError }}</p>
@@ -313,7 +359,7 @@ onBeforeUnmount(() => {
         <div class="modal-actions">
           <span class="modal-spacer"></span>
           <button type="button" class="btn btn-ghost" :disabled="deleteBusy" @click="closeDelete">
-            先不删
+            取消
           </button>
           <button
             type="button"
@@ -321,7 +367,7 @@ onBeforeUnmount(() => {
             :disabled="!deleteReady || deleteBusy"
             @click="doDelete"
           >
-            {{ deleteBusy ? '正在删…' : '确认删除' }}
+            {{ deleteBusy ? '正在删除…' : '确认删除' }}
           </button>
         </div>
       </div>
