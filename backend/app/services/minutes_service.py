@@ -56,7 +56,19 @@ def list_meetings(
             )
         )
     if status:
-        query = query.where(Meeting.status == status)
+        # 已有纪要条目的会议就是「已完成」，哪怕 status 字段还停在 draft
+        # （演示库里的种子会议是直接灌库的，不经过生成流程）
+        with_items = select(MinutesItem.meeting_id).distinct()
+        if status == "completed":
+            query = query.where(
+                or_(Meeting.status == "completed", Meeting.id.in_(with_items))
+            )
+        elif status == "draft":
+            query = query.where(
+                Meeting.status == "draft", Meeting.id.notin_(with_items)
+            )
+        else:
+            query = query.where(Meeting.status == status)
     if keyword.strip():
         key = f"%{keyword.strip()}%"
         query = query.where(
@@ -158,6 +170,13 @@ def _item_counts(db: Session, meeting_ids: list[str]) -> dict[str, int]:
     return {meeting_id: count for meeting_id, count in rows}
 
 
+def _derived_status(meeting: Meeting, items_count: int) -> str:
+    """有纪要条目就算「已完成」，避免字段没跟上时列表与详情说法不一致。"""
+    if meeting.status == "draft" and items_count > 0:
+        return "completed"
+    return meeting.status
+
+
 def _list_item(meeting: Meeting, items_count: int, audio_status: str = "none") -> dict:
     participants = _load_participants(meeting)
     return {
@@ -167,7 +186,7 @@ def _list_item(meeting: Meeting, items_count: int, audio_status: str = "none") -
         "date": meeting.meeting_date.isoformat(),
         "start_time": meeting.start_time,
         "duration_min": meeting.duration_min,
-        "status": meeting.status,
+        "status": _derived_status(meeting, items_count),
         "location": meeting.location,
         "doc_name": meeting.doc_name,
         "participants_count": len(participants),
