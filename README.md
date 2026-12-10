@@ -138,7 +138,7 @@ scripts/        安装与启动脚本
 
 1. **可运行代码与使用说明**：本仓库源码（`main` 分支），一键启动的完整演示包见 [`v1.0.0` Release](https://github.com/plaer/meeting-minutes-demo/releases/tag/v1.0.0) 的 zip 附件，解压后双击 `启动.bat` 即可；
 2. **3–5 分钟实机录屏**：[演示录屏](https://github.com/plaer/meeting-minutes-demo/releases/download/v1.0.1/meeting-minutes-demo-presentation.mp4)，连续录制未剪辑，含原文溯源、人工补齐、删除防护与导出；
-3. **一页纸 AI 协作说明**：[`docs/AI协作说明.md`](docs/AI协作说明.md)；
+3. **一页纸 AI 协作说明**：[AI协作说明-一页纸-严方号.docx](docs/AI协作说明-一页纸-严方号.docx)；逐条踩坑记录见 [`docs/AI协作说明.md`](docs/AI协作说明.md)；
 4. **现场核验**：启动、演示、答疑，可按讲师要求现场改一处代码或调一次接口。
 
 ## 持续集成
