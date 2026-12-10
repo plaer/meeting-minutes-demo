@@ -72,3 +72,6 @@ docs/*.png
 
 # 一页纸提交文档体积小，随仓库一起交付
 !docs/AI协作说明-一页纸-严方号.docx
+
+# 运行时上传的录音等产物不入库
+backend/storage/
