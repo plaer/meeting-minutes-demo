@@ -69,6 +69,27 @@ const pending = ref<Set<string>>(new Set())
 const activeEvidence = ref<{ start: number; end: number } | null>(null)
 const markRef = ref<HTMLElement | null>(null)
 
+/**
+ * 右侧栏是否跟随滚动。固定时整列吸附在顶部并在列内滚动，
+ * 不会再压住下面的会议信息、项目与录音这些卡片。
+ */
+const PIN_KEY = 'meeting-detail.pin-side'
+const pinnedSide = ref(true)
+try {
+  pinnedSide.value = localStorage.getItem(PIN_KEY) !== 'off'
+} catch {
+  // 隐私模式下 localStorage 不可用，保持默认值即可
+}
+
+function togglePinned(): void {
+  pinnedSide.value = !pinnedSide.value
+  try {
+    localStorage.setItem(PIN_KEY, pinnedSide.value ? 'on' : 'off')
+  } catch {
+    // 存不下就只管当前这一次
+  }
+}
+
 const edit = reactive({
   open: false,
   item: null as MinuteItem | null,
@@ -1068,11 +1089,20 @@ onBeforeUnmount(() => {
         <p v-if="actionError" class="todo-error">{{ actionError }}</p>
       </section>
 
-      <aside class="detail-side">
+      <aside class="detail-side" :class="{ 'is-pinned': pinnedSide }">
         <section class="card side-card orig-card">
           <div class="card-head">
             <h2>会议原文</h2>
             <span class="card-note">{{ activeEvidence ? '已定位到对应原句' : '点击条目 → 原文高亮' }}</span>
+            <button
+              type="button"
+              class="pin-toggle"
+              :aria-pressed="pinnedSide"
+              :title="pinnedSide ? '改为随页面滚动' : '固定在右侧，滚动时不动'"
+              @click="togglePinned"
+            >
+              {{ pinnedSide ? '跟随滚动' : '固定显示' }}
+            </button>
           </div>
           <p v-if="!activeEvidence" class="orig-guide">
             点击左侧「会议决议 / 待确认议题 / 行动项」中的任一条，右侧原文会高亮对应原句。

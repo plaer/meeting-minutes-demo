@@ -2481,9 +2481,9 @@ body {
   color: var(--rust);
 }
 
+/* 吸附交给 .detail-side 整列处理，卡片自身不再 sticky */
 .orig-card {
-  position: sticky;
-  top: 96px;
+  position: static;
 }
 
 .orig-text {
