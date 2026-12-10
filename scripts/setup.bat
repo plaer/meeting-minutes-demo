@@ -79,17 +79,29 @@ rem ============================================================
 
 :check_python
 set "SYS_PY="
-where py >nul 2>&1
-if not errorlevel 1 set "SYS_PY=py -3"
-if defined SYS_PY goto :python_found
-where python >nul 2>&1
-if not errorlevel 1 set "SYS_PY=python"
+rem 注意：py 启动器可能存在，但指向已删除的安装目录（例如用户把 python
+rem 挪走过），直接拿来用会报 "Unable to create process"。所以每个候选都
+rem 必须真的打印出 "Python 3" 才采信，失败就换下一个。
+call :try_python "py -3"
+call :try_python "python3"
+call :try_python "python"
 if defined SYS_PY goto :python_found
 echo [ERR] python not found. Install Python 3.11+ and add it to PATH
+echo       tip: run "py -0p" to list registered interpreters
 exit /b 1
 :python_found
 for /f "delims=" %%V in ('%SYS_PY% --version 2^>^&1') do set "SYS_PY_VER=%%V"
-echo [OK] base python: %SYS_PY_VER%
+echo [OK] base python: %SYS_PY_VER%  [%SYS_PY%]
+exit /b 0
+
+:try_python
+if defined SYS_PY exit /b 1
+set "CAND=%~1"
+%CAND% --version >"%TEMP%\peixun-py-check.txt" 2>&1
+if errorlevel 1 exit /b 1
+findstr /b /c:"Python 3" "%TEMP%\peixun-py-check.txt" >nul 2>&1
+if errorlevel 1 exit /b 1
+set "SYS_PY=%CAND%"
 exit /b 0
 
 :setup_venv

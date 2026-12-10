@@ -118,6 +118,8 @@ scripts/        安装与启动脚本
 
 **双击启动脚本一闪就退**：Python 或 Node 没装好，或未加入 PATH。先确认 `python --version`、`node -v`、`npm -v` 都能返回版本号。
 
+**提示 `Unable to create process using ...python.exe`**：`py` 启动器还指着一个已经删掉或挪走的 Python 安装。执行 `py -0p` 看它登记的路径，重装 Python 或删掉残留的 `py.ini` 后重试；安装脚本会自动跳过失效的解释器，继续找下一个可用的 `python`。
+
 **端口被占用**：先在任务管理器结束旧的 `python.exe` / `node.exe`，再重新启动。
 
 **提示模型鉴权失败**：检查 `backend\.env` 的 `LLM_API_KEY`，改完重启后端。
