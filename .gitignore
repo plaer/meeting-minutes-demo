@@ -75,3 +75,4 @@ docs/*.png
 
 # 运行时上传的录音等产物不入库
 backend/storage/
+!docs/测试记录-T2-严方号.docx
