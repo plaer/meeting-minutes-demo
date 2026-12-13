@@ -107,6 +107,7 @@ frontend/
   vite.config.ts
 docs/           设计与验收文档、界面截图
 scripts/        安装与启动脚本
+logs/           运行日志，首次启动时自动创建
 ```
 
 ## 技术栈
